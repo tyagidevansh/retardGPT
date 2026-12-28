@@ -1,0 +1,38 @@
+model:
+  vocab_size: 16384
+  dim: 384
+  n_layers: 8
+  n_heads: 6
+  n_kv_heads: 2
+  max_seq_len: 512
+  norm_eps: 1.0e-5
+  rope_theta: 10000.0
+  tie_embeddings: true
+  qk_norm: true
+
+data:
+  train_shard: data/shards/train.bin
+  val_shard: data/shards/val.bin
+  tokenizer_path: artifacts/tokenizer.json
+
+train:
+  run_name: pilot_20m
+  dtype: bfloat16
+  compile: true
+  seed: 42
+  batch_size: 16
+  grad_accum: 1
+  max_steps: 2500
+  warmup_steps: 100
+  max_lr: 8.0e-4
+  min_lr: 8.0e-5
+  weight_decay: 0.1
+  beta1: 0.9
+  beta2: 0.95
+  grad_clip: 1.0
+  log_every: 50
+  eval_every: 250
+  eval_steps: 20
+  sample_every: 500
+  save_every: 500
+  snapshot_every: 0

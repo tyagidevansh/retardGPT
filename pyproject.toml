@@ -1,0 +1,16 @@
+[project]
+name = "retardgpt"
+version = "0.1.0"
+description = "Small chaotic internet-speak LLM trained from scratch in MLX on Apple Silicon"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "mlx>=0.33.0",
+    "tokenizers>=0.20.0,<1.0.0",
+    "datasets>=5.0.0",
+    "huggingface-hub>=2.0.0",
+    "numpy>=2.0.0",
+    "tqdm>=4.66.0",
+    "pyyaml>=6.0.0",
+    "pyarrow>=18.0.0",
+    "zstandard>=0.23.0",
+]

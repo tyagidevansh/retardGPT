@@ -1,0 +1,42 @@
+model:
+  vocab_size: 24576
+  dim: 1024
+  n_layers: 16
+  n_heads: 16
+  n_kv_heads: 4
+  max_seq_len: 1024
+  norm_eps: 1.0e-5
+  rope_theta: 10000.0
+  tie_embeddings: true
+  qk_norm: true
+
+data:
+  train_shard: data/shards_stage2/train.bin
+  val_shard: data/shards_stage2/val.bin
+  tokenizer_path: artifacts/tokenizer_24k.json
+
+train:
+  run_name: stage2_cooldown
+  init_from: runs/main_194m/latest.safetensors
+  dtype: bfloat16
+  compile: true
+  seed: 1337
+  schedule: wsd
+  # Full cooldown decay across 5,400 steps (~354M tokens, ~10 hours on M5 Pro).
+  max_steps: 5400
+  warmup_steps: 100
+  decay_steps: 5300
+  max_lr: 2.5e-4
+  min_lr: 1.5e-5
+  weight_decay: 0.1
+  beta1: 0.9
+  beta2: 0.95
+  grad_clip: 1.0
+  batch_size: 8
+  grad_accum: 8
+  log_every: 20
+  eval_every: 250
+  eval_steps: 25
+  sample_every: 500
+  save_every: 100
+  snapshot_every: 1500

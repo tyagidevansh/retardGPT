@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+data/*
+!data/sft/
+data/sft/*
+!data/sft/persona_seed.jsonl
+runs/
+artifacts/
+.DS_Store
+*.safetensors
+*.bin
+*.npz
