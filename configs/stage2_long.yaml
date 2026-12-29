@@ -22,8 +22,6 @@ train:
   compile: true
   seed: 2026
   schedule: wsd
-  # 12,500 steps * 65,536 tok/step = ~819M tokens (~22.0 hours on M5 Pro).
-  # Holds steady at 2.0e-4 through step 9,000, then decays smoothly to 1.5e-5.
   max_steps: 12500
   warmup_steps: 100
   decay_steps: 3500

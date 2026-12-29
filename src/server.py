@@ -1,5 +1,3 @@
-"""FastAPI server for retardGPT with SSE streaming, Kokoro TTS, and static paper web UI."""
-
 import argparse
 import io
 import json
@@ -79,7 +77,6 @@ class ModelRuntime:
         self.stop_ids = {i for i in (eos_id, end_id) if i is not None}
 
     def format_prompt(self, messages: list[ChatMessage], style_anchor: bool = False) -> list[int]:
-        # Tiny casual anchor keeps tone punchy and prevents formal assistant drift.
         anchor = ""
         if style_anchor:
             anchor = (
@@ -152,7 +149,6 @@ def create_app(runtime: ModelRuntime) -> FastAPI:
     ) -> None:
         if required_password and x_retardgpt_key != required_password:
             raise HTTPException(status_code=401, detail="Wrong notebook password")
-        # Gentle per-IP rate limit for public tunnel sharing.
         ip = request.client.host if request.client else "local"
         now = time.monotonic()
         hits = [t for t in rate_limit_hits.get(ip, []) if now - t < 60.0]
@@ -273,7 +269,6 @@ def main() -> None:
 
     run_dir = Path(args.run)
     if not (run_dir / args.weights).exists():
-        # Fall back cleanly if sft_chaos has not saved yet.
         for candidate in ("runs/sft_194m", "runs/stage2_long"):
             fallback = Path(candidate)
             if (fallback / "best.safetensors").exists():

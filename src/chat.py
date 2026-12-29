@@ -1,5 +1,3 @@
-"""Interactive terminal chat and completion tool for trained checkpoints."""
-
 from collections import Counter
 import argparse
 import json
@@ -27,7 +25,6 @@ def smart_sample_next_token(
     presence_penalty: float = 0.25,
     no_repeat_ngram: int = 4,
 ) -> int:
-    """Sample with frequency penalty, presence penalty, min-p, and ngram repeat blocking."""
     logits_f = logits.astype(mx.float32)
 
     recent = tokens[-256:]

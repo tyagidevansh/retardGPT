@@ -1,5 +1,3 @@
-"""Modern decoder transformer written in MLX."""
-
 from dataclasses import asdict, dataclass
 import math
 from typing import Optional
@@ -34,8 +32,6 @@ class ModelConfig:
 
 
 class Attention(nn.Module):
-    """Grouped query attention with rotary embeddings and optional QK normalization."""
-
     def __init__(self, cfg: ModelConfig):
         super().__init__()
         self.n_heads = cfg.n_heads
@@ -99,8 +95,6 @@ class Attention(nn.Module):
 
 
 class SwiGLU(nn.Module):
-    """Gated feed forward block using SiLU activation."""
-
     def __init__(self, dim: int, hidden_dim: int):
         super().__init__()
         self.w_gate = nn.Linear(dim, hidden_dim, bias=False)
@@ -213,7 +207,6 @@ def sample_next_token(
     repetition_penalty: float = 1.08,
     seen_tokens: Optional[list[int]] = None,
 ) -> int:
-    """Sample one token id from a 1D logits vector."""
     logits_f = logits.astype(mx.float32)
 
     if seen_tokens and repetition_penalty > 1.0:
@@ -256,7 +249,6 @@ def generate(
     repetition_penalty: float = 1.08,
     stop_token_ids: Optional[set[int]] = None,
 ):
-    """Yield generated token ids using a KV cache."""
     if not prompt_tokens:
         prompt_tokens = [0]
 

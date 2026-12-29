@@ -22,7 +22,6 @@ train:
   compile: true
   seed: 1337
   schedule: wsd
-  # Full cooldown decay across 5,400 steps (~354M tokens, ~10 hours on M5 Pro).
   max_steps: 5400
   warmup_steps: 100
   decay_steps: 5300

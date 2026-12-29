@@ -1,5 +1,3 @@
-"""Local streaming text to speech module using Kokoro ONNX with macOS say fallback."""
-
 from pathlib import Path
 import queue
 import subprocess
@@ -52,8 +50,6 @@ def load_kokoro(tts_dir: str | Path = "artifacts/tts"):
 
 
 class KokoroSpeaker:
-    """Plays sentences sequentially using Kokoro ONNX on a background thread."""
-
     def __init__(
         self,
         voice: str = "am_adam",
@@ -102,8 +98,6 @@ class KokoroSpeaker:
 
 
 class SaySpeaker:
-    """Fallback speaker using macOS built in say command."""
-
     def __init__(self, voice: str | None = None, rate: int = 200):
         self.voice = voice
         self.rate = rate

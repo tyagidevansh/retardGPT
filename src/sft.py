@@ -1,5 +1,3 @@
-"""Supervised fine tuning in MLX with assistant only cross entropy loss masking."""
-
 import argparse
 import json
 import math
@@ -24,7 +22,6 @@ def encode_conversation(
     max_seq_len: int,
     pad_id: int,
 ) -> tuple[list[int], list[int], list[int]]:
-    """Return input_ids, target_ids, and loss_mask with 1 only on assistant tokens."""
     tokens: list[int] = []
     mask: list[int] = []
     for m in messages:

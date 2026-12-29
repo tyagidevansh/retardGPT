@@ -1,5 +1,3 @@
-"""Download, clean, deduplicate, bucket shuffle, and tokenize internet speak datasets."""
-
 import argparse
 import ast
 import csv
@@ -33,7 +31,6 @@ GREENTEXT_HEADER_RE = re.compile(
 IRC_TS_RE = re.compile(r"^\[\d{2}:\d{2}\]\s*", re.MULTILINE)
 WHITESPACE_ONLY_RE = re.compile(r"^\s*$")
 
-# Minimal filter for severe targeted slurs while leaving profanity, slang, and crude humor intact.
 BLOCKLIST_RE = re.compile(
     r"\b(n[i1!|]gg[e3a@4]r|n[i1!|]gg[a@4]s?|f[a@4]gg[o0]t|f[a@4]gs?|k[i1]ke|ch[i1]nk|tr[a@4]nny)\b",
     re.IGNORECASE,
@@ -129,7 +126,6 @@ def iter_reddit_docs(
             files_by_sub.setdefault(sub, []).append(s.rfilename)
 
     for sub in subreddits:
-        # Prefer newer shards at the tail of sorted filenames when taking a subset.
         all_files = sorted(files_by_sub.get(sub, []))
         candidates = all_files[-shards_per_sub:] if len(all_files) > shards_per_sub else all_files
         emitted = 0
@@ -383,7 +379,6 @@ def iter_imageboard_threads(max_docs: int | None = None) -> Iterator[tuple[str, 
                 key = (sites[i], boards[i], tids[i])
                 threads.setdefault(key, []).append((pos, cleaned))
 
-        # Pack multi-post threads into chunks so reply flow stays intact.
         for (_site, board, _tid), posts in threads.items():
             posts.sort(key=lambda x: x[0])
             chunk: list[str] = []
@@ -682,7 +677,6 @@ def build_corpus(args: argparse.Namespace) -> None:
     for k in sorted(counts):
         print(f"  {k:28s}: {counts[k]:,}")
 
-    # Collect a uniform sample from the first buckets for tokenizer training.
     tok_path = Path(args.tokenizer_path)
     if args.train_tokenizer or not tok_path.exists():
         sample_texts: list[str] = []

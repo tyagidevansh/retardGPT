@@ -1,5 +1,3 @@
-"""Build Stage 2 cooldown dataset mixing smart prose with scrubbed internet speak."""
-
 import argparse
 import glob
 import html
@@ -29,13 +27,11 @@ def is_clean_internet_doc(text: str) -> bool:
         return False
     lines = [ln.strip() for ln in text.split("\n") if ln.strip()]
     if len(lines) >= 3:
-        # Drop heavily self-repeating docs that teach looping.
         unique_ratio = len(set(lines)) / len(lines)
         if unique_ratio < 0.72:
             return False
     words = text.lower().split()
     if len(words) >= 12:
-        # Reject repetitive word walls.
         if len(set(words)) / len(words) < 0.35:
             return False
     return True
@@ -118,7 +114,6 @@ def load_scrubbed_internet(max_docs: int = 500000, seed: int = 42) -> list[str]:
     paths = sorted(glob.glob("data/raw/buckets_mega/b*.jsonl"))
     if not paths:
         raise FileNotFoundError("Missing data/raw/buckets_mega/b*.jsonl")
-    # Downweight repetitive greentext_simple and overly raw chan quote echoes slightly.
     caps = {
         "reddit_bestof": 140000,
         "reddit_Showerthoughts": 90000,
@@ -177,7 +172,6 @@ def main() -> None:
     docs.extend(load_hackernews(max_docs=240000))
     docs.extend(load_scrubbed_internet(max_docs=850000, seed=args.seed))
 
-    # Deduplicate exact matches across sources.
     seen: set[int] = set()
     unique_docs: list[str] = []
     for d in docs:

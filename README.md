@@ -1,62 +1,67 @@
 # retardGPT
 
-A small decoder language model trained from scratch on Apple Silicon with MLX, focused on casual internet speech, humor, and fast local voice replies.
+A 202M parameter language model trained from scratch in MLX on Apple Silicon. Trained on chaotic internet text, cleaned up with a second-stage mix, and fine-tuned to talk like a slightly sleep-deprived friend instead of a customer support bot.
 
-## Architecture
+Weights and GGUFs live on Hugging Face at https://huggingface.co/tyagidevansh/retardGPT-202m
 
-Implemented in `src/model.py` as a 202.41M parameter modern decoder transformer.
+## What's in here
 
-- Vocab size of 24,576 using a custom byte level BPE tokenizer trained directly on the internet corpus
-- 16 transformer layers with embedding dimension 1,024 and context length 1,024
-- Grouped query attention with 16 query heads and 4 key and value heads
-- RoPE positional embeddings, RMSNorm, QK normalization, and SwiGLU feed forward blocks
-- Tied input and output embeddings with residual projection init scaling
-- Trained in `bfloat16` with AdamW and warmup stable decay scheduling
+- `src/model.py` has the transformer architecture (RoPE, RMSNorm, QK-norm, SwiGLU, GQA 16/4, tied embeddings, 24,576 vocab, 1,024 context).
+- `src/tokenizer.py` trains the custom byte-level BPE tokenizer.
+- `src/data.py`, `src/build_stage2_big.py`, and `src/build_sft_chaos.py` build the training sets.
+- `src/train.py` and `src/sft.py` run pretraining, cooldown, and supervised fine-tuning.
+- `src/server.py` and `web/` serve the paper-and-pencil chat UI with streaming replies and Kokoro ONNX voice output.
+- `src/export_hf_qwen3.py` exports checkpoints to `Qwen3ForCausalLM` format for `llama.cpp` GGUF conversion.
 
-## Training pipeline
+## Run on Windows, Linux, or a Chromebook
 
-1. Stage 1 raw internet pretraining in `src/data.py` and `src/train.py` trains over 697.46M tokens of deduplicated English internet text from imageboard threads, greentext archives, Tumblr notes through December 2026, Bluesky posts, filtered tweets, seven Reddit subreddits, Urban Dictionary, Discord chat logs, and Ubuntu IRC logs. Stage 1 ran for 10,126 steps and reached validation loss `3.25375`.
-2. Stage 2 cooldown annealing in `src/build_stage2.py` mixes 240,000 `fineweb-edu` docs, 120,000 `cosmopedia-v2` docs, 240,000 `hacker-news` docs, and 850,000 scrubbed internet docs across 350.87M training tokens while decaying the learning rate from `2.5e-4` to `1.5e-5`.
-3. Stage 3 supervised fine-tuning in `src/build_sft.py` and `src/sft.py` uses assistant-only loss masking over `yahma/alpaca-cleaned`, `smoltalk` everyday conversations, filtered Discord exchanges, and `data/sft/persona_seed.jsonl`.
-
-## Local voice mode and inference
-
-`src/chat.py` runs KV-cached generation with frequency penalty, presence penalty, min-p filtering, and 4-gram repeat blocking. `src/tts.py` runs local neural speech synthesis with Kokoro ONNX on CPU on a background thread so replies start speaking sentence by sentence without delaying token generation. On an Apple M5 Pro, Kokoro generated audio at 4.5 times faster than real time and the 202.41M model generated over 300 tokens per second.
-
-## Setup
-
-Create a Python 3.12 environment with `uv` and install the dependencies.
+No Python needed. Grab `retardGPT-202m-Q4_K_M.gguf` (130 MB) or `retardGPT-202m-Q8_0.gguf` (206 MB) from Hugging Face and run it with `llama.cpp`, LM Studio, or Ollama.
 
 ```bash
-uv venv --python 3.12 .venv
-uv pip install --python .venv/bin/python mlx "tokenizers>=0.20,<1.0" datasets huggingface_hub numpy tqdm pyyaml pyarrow zstandard kokoro-onnx sounddevice
+llama-cli -m retardGPT-202m-Q4_K_M.gguf -cnv -p "<|user|>\nhi\n<|assistant|>\n" --temp 0.85 --repeat-penalty 1.15
 ```
 
-## Commands
+Or with Ollama, save this as `Modelfile` next to the GGUF and run `ollama create retardgpt -f Modelfile && ollama run retardgpt`.
 
-Build the Stage 1 corpus and tokenizer.
+```
+FROM ./retardGPT-202m-Q4_K_M.gguf
+PARAMETER temperature 0.85
+PARAMETER repeat_penalty 1.15
+PARAMETER stop "<|end|>"
+TEMPLATE "<|user|>\n{{ .Prompt }}\n<|assistant|>\n"
+```
+
+## Run on Apple Silicon with the notebook UI
+
+```bash
+git clone https://github.com/tyagidevansh/retardGPT.git
+cd retardGPT
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python mlx "tokenizers>=0.20,<1.0" numpy pyyaml fastapi uvicorn pydantic kokoro-onnx sounddevice huggingface_hub
+
+.venv/bin/python -c "from huggingface_hub import hf_hub_download; import shutil, pathlib; pathlib.Path('runs/sft_chaos').mkdir(parents=True, exist_ok=True); pathlib.Path('artifacts').mkdir(parents=True, exist_ok=True); shutil.copy(hf_hub_download('tyagidevansh/retardGPT-202m', 'best.safetensors'), 'runs/sft_chaos/best.safetensors'); shutil.copy(hf_hub_download('tyagidevansh/retardGPT-202m', 'config.json'), 'runs/sft_chaos/config.json'); shutil.copy(hf_hub_download('tyagidevansh/retardGPT-202m', 'tokenizer_24k.json'), 'artifacts/tokenizer_24k.json')"
+
+.venv/bin/python src/server.py --run runs/sft_chaos --weights best.safetensors
+```
+
+Open http://127.0.0.1:8000. Voice files auto-download the first time you click `say` or toggle voice.
+
+To expose it temporarily over HTTPS, set `RETARDGPT_PASSWORD` and run `cloudflared tunnel --url http://127.0.0.1:8000`.
+
+## Training overview
+
+- Stage 1 (`configs/main_194m.yaml`) ran 10,126 steps over 663.6M tokens of Reddit, Tumblr, Bluesky, Twitter, imageboards, greentext, Urban Dictionary, Discord, and Ubuntu IRC, reaching val loss `3.2538`.
+- Stage 2 (`configs/stage2_cooldown.yaml` then `configs/stage2_long.yaml`) added `fineweb-edu`, `cosmopedia-v2`, `hacker-news`, and scrubbed internet text across ~914M more tokens with cooldown decay, reaching val loss `3.0875`.
+- Stage 3 (`configs/sft_chaos.yaml`) ran 500 steps of assistant-only SFT over `data/sft/persona_seed.jsonl`, Reddit jokes, casual Discord chats, and Urban Dictionary definitions, reaching val loss `2.8609`.
+- `src/sft.py` and `configs/sft_194m.yaml` are the older Alpaca/SmolTalk mix kept around for comparison. It sounded like a polite tutor, which is why `sft_chaos` replaced it.
+
+## Train it yourself
 
 ```bash
 .venv/bin/python src/data.py --preset mega --shards-dir data/shards_mega --tokenizer-path artifacts/tokenizer_24k.json --vocab-size 24576 --train-tokenizer --tokenizer-sample-docs 300000 --val-ratio 0.01
-```
-
-Build the Stage 2 cooldown mix and Stage 3 SFT datasets.
-
-```bash
-.venv/bin/python src/build_stage2.py
-.venv/bin/python src/build_sft.py
-```
-
-Run training stages under `caffeinate` so macOS does not sleep while the lid stays open.
-
-```bash
 caffeinate -dims .venv/bin/python -u src/train.py --config configs/main_194m.yaml
-caffeinate -dims .venv/bin/python -u src/train.py --config configs/stage2_cooldown.yaml
-.venv/bin/python -u src/sft.py --config configs/sft_194m.yaml
-```
-
-Chat with voice output.
-
-```bash
-.venv/bin/python src/chat.py --run runs/sft_194m --weights best.safetensors --tokenizer artifacts/tokenizer_24k.json --mode chat --speak --stats
+.venv/bin/python src/build_stage2_big.py
+caffeinate -dims .venv/bin/python -u src/train.py --config configs/stage2_long.yaml
+.venv/bin/python src/build_sft_chaos.py
+.venv/bin/python -u src/sft.py --config configs/sft_chaos.yaml
 ```

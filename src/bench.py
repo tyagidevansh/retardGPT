@@ -1,5 +1,3 @@
-"""Quick MLX throughput and memory benchmark for Apple Silicon."""
-
 import argparse
 import time
 

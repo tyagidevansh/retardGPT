@@ -22,7 +22,6 @@ train:
   seed: 77
   batch_size: 4
   grad_accum: 4
-  # 16 examples/step * 500 steps = 8,000 examples (~1.25 epochs, ~13 minutes on M5 Pro).
   max_steps: 500
   warmup_steps: 35
   max_lr: 1.0e-4

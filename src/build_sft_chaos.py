@@ -1,5 +1,3 @@
-"""Build personality first chaos SFT dataset with zero formal assistant slop."""
-
 import argparse
 import glob
 import json
@@ -119,7 +117,6 @@ def load_showerthoughts(max_rows: int = 900, seed: int = 42) -> list[dict]:
                 if u and a and is_fun_reply(str(a), min_len=20, max_len=260):
                     candidates.append((str(u).strip(), str(a).strip()))
         else:
-            # Handle generic 2-column schemas gracefully.
             keys = list(data.keys())
             if len(keys) >= 2:
                 for u, a in zip(data[keys[0]], data[keys[1]]):
@@ -148,13 +145,11 @@ def load_punchy_discord(max_rows: int = 2000, seed: int = 42) -> list[dict]:
                 assts = [m["content"] for m in msgs if m["role"] == "assistant"]
                 if not assts:
                     continue
-                # Favor snappy, informal friend banter with no corporate AI boilerplate.
                 if any(not is_fun_reply(a, min_len=14, max_len=220) for a in assts):
                     continue
                 if any(AI_SLOP_RE.search(m["content"]) for m in msgs):
                     continue
                 joined = " ".join(assts)
-                # Prefer casual lowercase or slang-flavored replies.
                 low_chars = sum(c.islower() for c in joined)
                 alpha_chars = max(1, sum(c.isalpha() for c in joined))
                 if (low_chars / alpha_chars) < 0.85:

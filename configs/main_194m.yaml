@@ -24,7 +24,6 @@ train:
   decay_steps: 0
   batch_size: 8
   grad_accum: 8
-  # 65,536 tokens per step. 22,900 steps equals about 1.50B tokens (~38 hours on M5 Pro).
   max_steps: 22900
   warmup_steps: 800
   max_lr: 3.5e-4

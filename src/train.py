@@ -1,5 +1,3 @@
-"""MLX pretraining loop with gradient accumulation, checkpointing, and live sampling."""
-
 import argparse
 import json
 import math
@@ -61,7 +59,6 @@ def get_lr(
     if step < warmup_steps:
         return max_lr * float(step + 1) / float(max(1, warmup_steps))
     if schedule == "wsd":
-        # Hold steady so the run can stop cleanly or extend past the initial token target.
         if decay_steps <= 0 or step < max_steps - decay_steps:
             return max_lr
         if step >= max_steps:
@@ -134,7 +131,6 @@ def try_resume(
     state = json.loads(state_path.read_text())
 
     if opt_path.exists():
-        # Run a dummy optimizer initialization shape check by loading saved arrays.
         saved_opt = mx.load(str(opt_path))
         optimizer.init(model.parameters())
         current_flat = dict(tree_flatten(optimizer.state))
@@ -163,7 +159,6 @@ def evaluate(
 ) -> float:
     model.eval()
     losses = []
-    # Reset RNG for consistent validation slices across eval intervals.
     val_ds.rng = np.random.default_rng(1337)
     for _ in range(eval_steps):
         x, y = val_ds.next_batch(batch_size)

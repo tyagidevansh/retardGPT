@@ -1,5 +1,3 @@
-"""Export retardGPT MLX checkpoint to Hugging Face Qwen3ForCausalLM format for GGUF conversion."""
-
 import argparse
 import json
 from pathlib import Path
@@ -104,7 +102,6 @@ def main() -> None:
     }
     (out_dir / "config.json").write_text(json.dumps(hf_config, indent=2))
 
-    # Write tokenizer files expected by convert_hf_to_gguf.py.
     shutil.copy(args.tokenizer, out_dir / "tokenizer.json")
     added_tokens_decoder = {}
     for tid, tok_str in sorted((v, k) for k, v in tok.get_vocab().items() if k.startswith("<|") and k.endswith("|>")):

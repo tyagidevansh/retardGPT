@@ -1,5 +1,3 @@
-"""Build supervised fine tuning dataset mixing reasoning QA, casual chat, and persona seed."""
-
 import argparse
 import glob
 import json
@@ -95,7 +93,6 @@ def load_discord_turns(max_rows: int = 8000, seed: int = 42) -> list[dict]:
                 matches = TURN_RE.findall(r["text"])
                 if len(matches) < 2 or matches[0][0] != "user":
                     continue
-                # Require at least one substantive assistant reply.
                 msgs = [{"role": role, "content": content.strip()} for role, content in matches if content.strip()]
                 asst = [m["content"] for m in msgs if m["role"] == "assistant"]
                 if not asst or max(len(a) for a in asst) < 20:

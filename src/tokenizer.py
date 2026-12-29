@@ -1,5 +1,3 @@
-"""Custom byte level BPE tokenizer tailored for internet speak and slang."""
-
 from pathlib import Path
 from typing import Iterable
 

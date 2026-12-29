@@ -1,5 +1,3 @@
-"""Build large ~850M token Stage 2 shard using unseen smart prose and scrubbed internet text."""
-
 import argparse
 import glob
 import html
@@ -183,7 +181,6 @@ def main() -> None:
     seen: set[int] = set()
     counts: dict[str, int] = {}
     try:
-        # Use fresh unseen parquet shards alongside a broad scrubbed internet pass.
         load_fineweb_edu_shards(
             bucket_files,
             seen,
