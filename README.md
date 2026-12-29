@@ -10,16 +10,29 @@ Weights and GGUFs live on Hugging Face at https://huggingface.co/tyagidevansh/re
 - `src/tokenizer.py` trains the custom byte-level BPE tokenizer.
 - `src/data.py`, `src/build_stage2_big.py`, and `src/build_sft_chaos.py` build the training sets.
 - `src/train.py` and `src/sft.py` run pretraining, cooldown, and supervised fine-tuning.
-- `src/server.py` and `web/` serve the paper-and-pencil chat UI with streaming replies and Kokoro ONNX voice output.
+- `src/server.py` and `web/` serve the paper-and-pencil chat UI with MLX streaming and Kokoro ONNX voice output.
+- `src/server_gguf.py` serves the same `web/` UI on Windows, Linux, or Chromebooks backed by `llama-server`.
 - `src/export_hf_qwen3.py` exports checkpoints to `Qwen3ForCausalLM` format for `llama.cpp` GGUF conversion.
 
 ## Run on Windows, Linux, or a Chromebook
 
-No Python needed. Grab `retardGPT-202m-Q4_K_M.gguf` (130 MB) or `retardGPT-202m-Q8_0.gguf` (206 MB) from Hugging Face and run it with `llama.cpp`, LM Studio, or Ollama.
+Grab `retardGPT-202m-Q4_K_M.gguf` (130 MB) or `retardGPT-202m-Q8_0.gguf` (206 MB) from Hugging Face and run it with `llama.cpp`, LM Studio, or Ollama.
+
+Terminal only with `llama.cpp`:
 
 ```bash
 llama-cli -m retardGPT-202m-Q4_K_M.gguf -cnv -p "<|user|>\nhi\n<|assistant|>\n" --temp 0.85 --repeat-penalty 1.15
 ```
+
+With the paper-and-pencil notebook UI (no MLX or PyTorch needed):
+
+```bash
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python fastapi uvicorn pydantic
+.venv/bin/python src/server_gguf.py --model retardGPT-202m-Q4_K_M.gguf
+```
+
+On Windows, replace `.venv/bin/python` with `.venv\Scripts\python.exe` and pass `--llama-bin path\to\llama-server.exe` if it is not on `PATH`. Add `kokoro-onnx numpy` if you also want voice replies. Open http://127.0.0.1:8000.
 
 Or with Ollama, save this as `Modelfile` next to the GGUF and run `ollama create retardgpt -f Modelfile && ollama run retardgpt`.
 
