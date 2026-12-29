@@ -1,0 +1,36 @@
+model:
+  vocab_size: 24576
+  dim: 1024
+  n_layers: 16
+  n_heads: 16
+  n_kv_heads: 4
+  max_seq_len: 1024
+  norm_eps: 1.0e-5
+  rope_theta: 10000.0
+  tie_embeddings: true
+  qk_norm: true
+
+data:
+  sft_jsonl: data/sft_chaos/train.jsonl
+  val_jsonl: data/sft_chaos/val.jsonl
+  tokenizer_path: artifacts/tokenizer_24k.json
+
+train:
+  run_name: sft_chaos
+  init_from: runs/stage2_long/best.safetensors
+  dtype: bfloat16
+  seed: 77
+  batch_size: 4
+  grad_accum: 4
+  # 16 examples/step * 500 steps = 8,000 examples (~1.25 epochs, ~13 minutes on M5 Pro).
+  max_steps: 500
+  warmup_steps: 35
+  max_lr: 1.0e-4
+  min_lr: 1.0e-5
+  weight_decay: 0.05
+  beta1: 0.9
+  beta2: 0.95
+  grad_clip: 1.0
+  log_every: 25
+  eval_every: 100
+  save_every: 100

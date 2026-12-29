@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <script>
+    try {
+      const saved = localStorage.getItem("color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch (_) {}
+  </script>
+  <title>retardGPT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Patrick+Hand&family=Short+Stack&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script defer src="https://unpkg.com/roughjs@4.6.6/bundled/rough.umd.js"></script>
+  <script defer src="https://unpkg.com/lucide@0.546.0/dist/umd/lucide.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/marked@16.3.0/lib/marked.umd.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/dompurify@3.2.7/dist/purify.min.js"></script>
+  <script defer src="/static/app.js"></script>
+</head>
+<body>
+  <div class="paper-grain" aria-hidden="true"></div>
+  <div class="margin-line" aria-hidden="true"></div>
+
+  <div class="notebook-shell">
+    <header class="notebook-header">
+      <div class="brand-wrap">
+        <div class="title-row">
+          <svg id="doodle-pencil" class="doodle-pencil" viewBox="0 0 40 40" width="32" height="32" aria-hidden="true"></svg>
+          <h1 class="brand-title">retardGPT</h1>
+        </div>
+        <p class="brand-sub" id="status-note">202M params scribbled on notebook paper</p>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="paper-btn" id="auto-voice-btn" aria-pressed="false" title="Toggle auto voice">
+          <i data-lucide="volume-x" class="icon-off"></i>
+          <i data-lucide="volume-2" class="icon-on"></i>
+          <span class="btn-label">voice</span>
+        </button>
+
+        <button type="button" class="paper-btn" id="theme-toggle" aria-label="Switch color theme" title="Toggle light or dark paper">
+          <i data-lucide="moon" class="theme-icon-dark"></i>
+          <i data-lucide="sun" class="theme-icon-light"></i>
+        </button>
+
+        <button type="button" class="paper-btn" id="settings-open-btn" aria-label="Notebook settings" title="Settings">
+          <i data-lucide="sliders-horizontal"></i>
+        </button>
+
+        <button type="button" class="paper-btn" id="clear-btn" aria-label="Tear out page and start fresh" title="New page">
+          <i data-lucide="eraser"></i>
+        </button>
+      </div>
+      <svg id="header-rule" class="header-rule" preserveAspectRatio="none" aria-hidden="true"></svg>
+    </header>
+
+    <main class="chat-area" id="chat-area" aria-live="polite">
+      <section class="empty-page" id="empty-page">
+        <svg id="empty-doodle" class="empty-doodle" viewBox="0 0 220 90" width="220" height="90" aria-hidden="true"></svg>
+        <p class="empty-heading">hey, grab a pencil</p>
+        <p class="empty-copy">ask me something dumb, vent about your day, or let me try to explain real stuff badly.</p>
+        <div class="prompt-chips">
+          <button type="button" class="chip" data-prompt="explain taxes like i am sleep deprived">explain taxes badly</button>
+          <button type="button" class="chip" data-prompt="roast me">roast me</button>
+          <button type="button" class="chip" data-prompt="give me a hot take">hot take</button>
+          <button type="button" class="chip" data-prompt="write a greentext about debugging">greentext about debugging</button>
+        </div>
+      </section>
+
+      <div class="messages" id="messages"></div>
+    </main>
+
+    <footer class="composer-wrap">
+      <form id="chat-form" class="composer-form">
+        <label for="chat-input" class="visually-hidden">Write a message to retardGPT</label>
+        <textarea
+          id="chat-input"
+          class="composer-input"
+          rows="1"
+          placeholder="scribble something here..."
+          autocomplete="off"
+        ></textarea>
+        <button type="submit" id="send-btn" class="send-btn" aria-label="Send message">
+          <i data-lucide="send"></i>
+        </button>
+        <button type="button" id="stop-btn" class="send-btn stop-btn hidden" aria-label="Stop writing">
+          <i data-lucide="square"></i>
+        </button>
+      </form>
+      <p class="composer-hint">enter to send, shift+enter for a new line</p>
+    </footer>
+  </div>
+
+  <dialog id="settings-dialog" class="sketch-dialog">
+    <form method="dialog" class="dialog-inner">
+      <div class="dialog-head">
+        <h2>notebook settings</h2>
+        <button type="submit" class="paper-btn" aria-label="Close settings">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <div class="setting-row">
+        <label for="checkpoint-select">checkpoint</label>
+        <select id="checkpoint-select" class="sketch-select"></select>
+      </div>
+
+      <div class="setting-row">
+        <label for="voice-select">kokoro voice</label>
+        <select id="voice-select" class="sketch-select">
+          <option value="am_adam">am_adam (casual guy)</option>
+          <option value="am_michael">am_michael (warm guy)</option>
+          <option value="af_heart">af_heart (warm gal)</option>
+          <option value="af_bella">af_bella (bright gal)</option>
+          <option value="bm_george">bm_george (british guy)</option>
+          <option value="bf_emma">bf_emma (british gal)</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <label for="temp-range">chaos / temperature <span id="temp-val">0.88</span></label>
+        <input id="temp-range" type="range" min="0.2" max="1.4" step="0.02" value="0.88">
+      </div>
+
+      <div class="setting-row">
+        <label for="freq-range">anti-loop strength <span id="freq-val">0.35</span></label>
+        <input id="freq-range" type="range" min="0" max="1.0" step="0.05" value="0.35">
+      </div>
+
+      <div class="setting-row">
+        <label for="max-tokens-range">reply length <span id="max-tokens-val">180</span></label>
+        <input id="max-tokens-range" type="range" min="40" max="380" step="20" value="180">
+      </div>
+
+      <div class="setting-row hidden" id="password-row">
+        <label for="password-input">notebook password</label>
+        <input id="password-input" type="password" class="sketch-input" placeholder="optional tunnel password">
+      </div>
+
+      <div class="dialog-foot">
+        <button type="button" id="apply-checkpoint-btn" class="paper-btn wide-btn">load checkpoint</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

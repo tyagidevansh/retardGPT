@@ -1,0 +1,43 @@
+model:
+  vocab_size: 24576
+  dim: 1024
+  n_layers: 16
+  n_heads: 16
+  n_kv_heads: 4
+  max_seq_len: 1024
+  norm_eps: 1.0e-5
+  rope_theta: 10000.0
+  tie_embeddings: true
+  qk_norm: true
+
+data:
+  train_shard: data/shards_stage2_big/train.bin
+  val_shard: data/shards_stage2_big/val.bin
+  tokenizer_path: artifacts/tokenizer_24k.json
+
+train:
+  run_name: stage2_long
+  init_from: runs/stage2_cooldown/latest.safetensors
+  dtype: bfloat16
+  compile: true
+  seed: 2026
+  schedule: wsd
+  # 12,500 steps * 65,536 tok/step = ~819M tokens (~22.0 hours on M5 Pro).
+  # Holds steady at 2.0e-4 through step 9,000, then decays smoothly to 1.5e-5.
+  max_steps: 12500
+  warmup_steps: 100
+  decay_steps: 3500
+  max_lr: 2.0e-4
+  min_lr: 1.5e-5
+  weight_decay: 0.1
+  beta1: 0.9
+  beta2: 0.95
+  grad_clip: 1.0
+  batch_size: 8
+  grad_accum: 8
+  log_every: 20
+  eval_every: 500
+  eval_steps: 25
+  sample_every: 1000
+  save_every: 100
+  snapshot_every: 2500

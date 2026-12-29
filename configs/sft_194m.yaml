@@ -17,7 +17,7 @@ data:
 
 train:
   run_name: sft_194m
-  init_from: runs/stage2_cooldown/best.safetensors
+  init_from: runs/stage2_long/best.safetensors
   dtype: bfloat16
   seed: 42
   batch_size: 4
