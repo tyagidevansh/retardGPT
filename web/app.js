@@ -5,7 +5,6 @@
   const settingsBtn = document.getElementById("settings-open-btn");
   const settingsDialog = document.getElementById("settings-dialog");
   const clearBtn = document.getElementById("clear-btn");
-  const statusNote = document.getElementById("status-note");
 
   const emptyPage = document.getElementById("empty-page");
   const messagesEl = document.getElementById("messages");
@@ -284,7 +283,6 @@
     try {
       const res = await fetch("/api/health");
       const data = await res.json();
-      statusNote.textContent = `202M params · ${data.run.split("/").pop()}/${data.weights}`;
       if (data.auth_required) {
         passwordRow.classList.remove("hidden");
       }
@@ -298,9 +296,7 @@
         }
         checkpointSelect.appendChild(opt);
       }
-    } catch (_) {
-      statusNote.textContent = "notebook offline";
-    }
+    } catch (_) {}
   }
 
   themeToggle.addEventListener("click", () => {
@@ -347,7 +343,6 @@
       body: JSON.stringify(payload),
     });
     if (res.ok) {
-      statusNote.textContent = `202M params · ${payload.run.split("/").pop()}/${payload.weights}`;
       settingsDialog.close();
     }
   });

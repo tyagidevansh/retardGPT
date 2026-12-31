@@ -50,7 +50,7 @@ body {
     var(--rule-line) 31px,
     var(--rule-line) 32px
   );
-  background-attachment: local;
+  background-attachment: fixed;
   overflow-x: hidden;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
@@ -64,37 +64,20 @@ body {
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-.margin-line {
-  position: fixed;
-  top: 0;
-  bottom: 0;
-  left: max(22px, calc(50% - 430px));
-  width: 2px;
-  background: var(--margin-line);
-  pointer-events: none;
-  z-index: 0;
-}
-
-@media (max-width: 720px) {
-  .margin-line {
-    left: 16px;
-  }
-}
-
 .notebook-shell {
   position: relative;
   z-index: 1;
   max-width: 820px;
   min-height: 100%;
   margin: 0 auto;
-  padding: 18px 24px 20px 44px;
+  padding: 18px 24px 20px;
   display: flex;
   flex-direction: column;
 }
 
 @media (max-width: 720px) {
   .notebook-shell {
-    padding: 12px 14px 16px 28px;
+    padding: 12px 14px 16px;
   }
 }
 
@@ -102,8 +85,16 @@ body {
   position: sticky;
   top: 0;
   z-index: 10;
-  background: var(--paper-bg);
-  padding: 6px 0 12px;
+  background-color: var(--paper-bg);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 31px,
+    var(--rule-line) 31px,
+    var(--rule-line) 32px
+  );
+  background-attachment: fixed;
+  padding: 10px 0 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -400,7 +391,7 @@ body {
   position: sticky;
   bottom: 0;
   z-index: 10;
-  background: linear-gradient(to top, var(--paper-bg) 78%, transparent);
+  background: transparent;
   padding-top: 10px;
 }
 
