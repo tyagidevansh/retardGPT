@@ -1,0 +1,43 @@
+# Overnight continued pretraining (~7h 25m on M5 Pro, ~275M fresh tokens).
+# Preserves runs/stage2_long and runs/sft_chaos untouched.
+model:
+  vocab_size: 24576
+  dim: 1024
+  n_layers: 16
+  n_heads: 16
+  n_kv_heads: 4
+  max_seq_len: 1024
+  norm_eps: 1.0e-5
+  rope_theta: 10000.0
+  tie_embeddings: true
+  qk_norm: true
+
+data:
+  train_shard: data/shards_stage2_5/train.bin
+  val_shard: data/shards_stage2_5/val.bin
+  tokenizer_path: artifacts/tokenizer_24k.json
+
+train:
+  run_name: stage2_5_overnight
+  init_from: runs/stage2_long/best.safetensors
+  dtype: bfloat16
+  compile: true
+  seed: 2027
+  schedule: wsd
+  max_steps: 4200
+  warmup_steps: 60
+  decay_steps: 1000
+  max_lr: 1.0e-4
+  min_lr: 1.0e-5
+  weight_decay: 0.1
+  beta1: 0.9
+  beta2: 0.95
+  grad_clip: 1.0
+  batch_size: 8
+  grad_accum: 8
+  log_every: 20
+  eval_every: 300
+  eval_steps: 25
+  sample_every: 600
+  save_every: 100
+  snapshot_every: 1000

@@ -1,0 +1,29 @@
+model:
+  vocab_size: 24576
+  dim: 1024
+  n_layers: 16
+  n_heads: 16
+  n_kv_heads: 4
+  max_seq_len: 1024
+  norm_eps: 1.0e-5
+  rope_theta: 10000.0
+  tie_embeddings: true
+  qk_norm: true
+
+data:
+  pairs_jsonl: data/dpo/pairs.jsonl
+  tokenizer_path: artifacts/tokenizer_24k.json
+
+train:
+  run_name: dpo_v5_v1
+  init_from: runs/sft_v5/best.safetensors
+  dtype: bfloat16
+  seed: 42
+  beta: 0.15
+  max_steps: 178
+  warmup_steps: 18
+  max_lr: 8.0e-6
+  min_lr: 1.0e-6
+  weight_decay: 0.02
+  grad_clip: 1.0
+  log_every: 25
